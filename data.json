@@ -2,13 +2,15 @@
  "rows": [
   {
    "id": "r01",
-   "name": "Somil",
+   "o": 1,
+   "name": "Somil Agrawal",
    "count": 2,
    "p1": "9837486166",
    "p2": ""
   },
   {
    "id": "r02",
+   "o": 2,
    "name": "Sanjeev, Amol (Badaun)",
    "count": 3,
    "p1": "9219894215",
@@ -16,13 +18,15 @@
   },
   {
    "id": "r03",
-   "name": "Dabbu Lala Ji",
+   "o": 3,
+   "name": "Pradeep (Dabbu Lala Ji)",
    "count": 3,
    "p1": "9897012887",
    "p2": ""
   },
   {
    "id": "r04",
+   "o": 4,
    "name": "Ajay Agrawal Soot Ki Mandi",
    "count": 4,
    "p1": "9837050898",
@@ -30,6 +34,7 @@
   },
   {
    "id": "r05",
+   "o": 5,
    "name": "Shambhu Lala Ji",
    "count": 4,
    "p1": "9719367715",
@@ -37,27 +42,31 @@
   },
   {
    "id": "r06",
-   "name": "Eena Anshul",
+   "o": 6,
+   "name": "Anshul Agrawal (Eena)",
    "count": 4,
    "p1": "9027777299",
    "p2": "7088891601"
   },
   {
    "id": "r07",
-   "name": "Ankit Ji",
+   "o": 7,
+   "name": "Ankit Agrawal (hathras)",
    "count": "",
    "p1": "7906592356",
    "p2": ""
   },
   {
    "id": "r08",
-   "name": "Tannu Mama",
+   "o": 8,
+   "name": "Pankaj Agrawal (tannu)",
    "count": 2,
    "p1": "9045818701",
    "p2": "7906026905"
   },
   {
    "id": "r09",
+   "o": 9,
    "name": "Shailesh Bansal",
    "count": 2,
    "p1": "8218323587",
@@ -65,34 +74,39 @@
   },
   {
    "id": "r10",
-   "name": "Banke Bihari Bansal (Raman)",
+   "o": 10,
+   "name": "Banke Bihari Bansal (Rasik)",
    "count": 3,
    "p1": "9627216773",
    "p2": "9837074800"
   },
   {
    "id": "r11",
-   "name": "Tarun",
+   "o": 11,
+   "name": "Tarun Agrawal (Aligarh)",
    "count": 2,
    "p1": "9219719189",
    "p2": ""
   },
   {
    "id": "r12",
-   "name": "Gopesh",
+   "o": 12,
+   "name": "Gopesh Agrawal (Aligarh)",
    "count": 2,
    "p1": "9258032627",
    "p2": ""
   },
   {
    "id": "r13",
-   "name": "Deepesh",
+   "o": 13,
+   "name": "Deepesh Agrawal (Aligarh)",
    "count": 2,
    "p1": "8279344428",
    "p2": ""
   },
   {
    "id": "r14",
+   "o": 14,
    "name": "Raju Gupta Ji",
    "count": 3,
    "p1": "8077259592",
@@ -100,92 +114,105 @@
   },
   {
    "id": "r15",
-   "name": "Ashutosh Agrawal",
+   "o": 15,
+   "name": "Ashutosh Agrawal (Atrauli)",
    "count": 4,
    "p1": "9412133635",
    "p2": "8630607574"
   },
   {
    "id": "r16",
-   "name": "Brijesh Agrawal",
+   "o": 16,
+   "name": "Brijesh Agrawal (Aligarh)",
    "count": 2,
    "p1": "8630641914",
    "p2": ""
   },
   {
    "id": "r17",
-   "name": "Ankur Etawah",
+   "o": 17,
+   "name": "Ankur Agrawal (Etawah)",
    "count": 2,
    "p1": "9411638380",
    "p2": ""
   },
   {
    "id": "r18",
-   "name": "Renu, Vishal",
+   "o": 18,
+   "name": "Vishal Agrawal (Gwalior)",
    "count": 4,
    "p1": "9302482580",
    "p2": ""
   },
   {
    "id": "r19",
-   "name": "Railway Road",
+   "o": 19,
+   "name": "Rakesh Garg (Kasganj)",
    "count": 3,
    "p1": "9359581797",
    "p2": ""
   },
   {
    "id": "r20",
-   "name": "Pankaj Saadi",
+   "o": 20,
+   "name": "Pankaj Agrawal (saari sarovar)",
    "count": "",
    "p1": "8279817945",
    "p2": ""
   },
   {
    "id": "r21",
-   "name": "Naveen C.A.",
+   "o": 21,
+   "name": "Naveen Agrawal (C.A.)",
    "count": "",
    "p1": "9837408830",
    "p2": ""
   },
   {
    "id": "r22",
-   "name": "Ankur Choodi",
+   "o": 22,
+   "name": "Ankur Agrawal (SHUBHI)",
    "count": 2,
-   "p1": "",
+   "p1": "7983246330",
    "p2": ""
   },
   {
    "id": "r23",
-   "name": "Nitin Ghaziabad",
+   "o": 23,
+   "name": "Nitin Agrawal (Ghaziabad)",
    "count": "",
    "p1": "9654292177",
    "p2": ""
   },
   {
    "id": "r24",
+   "o": 24,
    "name": "Sachin Ji",
    "count": "",
-   "p1": "",
+   "p1": "9837787783",
    "p2": ""
   },
   {
    "id": "r25",
-   "name": "Bansal Ji Noida",
+   "o": 25,
+   "name": "Ashok Bansal Ji (Noida)",
    "count": "",
    "p1": "9953323998",
    "p2": ""
   },
   {
    "id": "r26",
-   "name": "Tinku Badaun",
+   "o": 26,
+   "name": "Rohit Agrawal (Badaun)",
    "count": "",
-   "p1": "",
+   "p1": "9219637517",
    "p2": ""
   }
  ],
  "extras": {
   "staff": 2,
   "beautician": 3,
-  "pandit": 1
+  "pandit": 1,
+  "bride": 15
  }
 }

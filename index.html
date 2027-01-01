@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'self' https://api.github.com;form-action 'none';base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'self' https://script.google.com https://script.googleusercontent.com;form-action 'none';base-uri 'none'">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Ramnagar List</title><style>
 *{box-sizing:border-box}body{margin:0 auto;max-width:600px;padding:12px;background:#f4f1ea;color:#1c1c1c;font:18px/1.35 system-ui,sans-serif}h1{text-align:center;font-size:28px;margin:8px 0}
 .c{background:#fff;border-radius:14px;padding:12px;margin:10px 0;box-shadow:0 1px 3px #0002}.t,.line{display:flex;justify-content:space-between;gap:10px}.t{font-size:21px;font-weight:700;overflow-wrap:anywhere}.t span+span{white-space:nowrap;font-weight:400}
@@ -10,54 +10,46 @@ button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:#e4
 .acts{display:flex;gap:8px;margin-top:12px}.acts button{flex:1}label{display:block;font-size:14px;color:#555;margin-top:8px}input{font:inherit;width:100%;padding:12px;border:1px solid #bbb;border-radius:10px}
 #msg{position:sticky;top:0;text-align:center;color:#8a4b00;background:#f4f1ea;font-size:16px}#add{width:100%}#forget{font-size:14px;display:block;margin:16px auto}
 dialog{border:0;border-radius:16px;width:min(94%,460px);padding:16px}dialog::backdrop{background:#0008}</style></head><body>
-<h1>Ramnagar List</h1><div id="msg" role="status">Loading…</div><div id="list"></div><button id="add" class="p" hidden>+ Add person</button><div id="sum"></div><button id="forget" hidden>Remove edit key from this phone</button>
-<dialog id="d"><b>Edit key</b><p>Only the person who has the key can change this list. Paste it once on this phone.</p><input id="key" type="password" autocomplete="off" aria-label="Edit key"><div class="acts"><button id="ok" class="p">Continue</button><button id="no">Cancel</button></div><p id="err" role="alert"></p></dialog>
-<script>
-const API="https://api.github.com/repos/sajalgmail/ramnagar-list-9edbb6/contents/data.json", WHO={name:"sajalgmail",email:"342967093+sajalgmail@users.noreply.github.com"}, K="ramnagar-edit-key";
-const $=i=>document.getElementById(i);let data=null,editId=null,draft=null,wanted=null,busy=false;
+<h1>Ramnagar List</h1><div id="msg" role="status">Loading…</div><div id="list"></div><button id="add" class="p" hidden>+ Add person</button><div id="sum"></div><script>
+const API="";
+const $=i=>document.getElementById(i);let seed=null,data=null,editId=null,draft=null,busy=false;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 const btn=(c,t,f)=>{const b=el("button",c,t);b.onclick=f;return b};
 const n=v=>Math.max(0,parseInt(v)||0),dig=p=>String(p||"").replace(/\D/g,"").slice(-10);
-const getKey=()=>{try{return localStorage.getItem(K)}catch{return null}};
 const say=t=>$("msg").textContent=t;
-const dec=b=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,"")),c=>c.charCodeAt(0))));
-const enc=o=>{let s="";new TextEncoder().encode(JSON.stringify(o,null,1)).forEach(c=>s+=String.fromCharCode(c));return btoa(s)};
-async function api(key,opt={}){const r=await fetch(API,{...opt,cache:"no-store",headers:{Authorization:"Bearer "+key,Accept:"application/vnd.github+json"}});if(!r.ok){const e=new Error(r.status);e.status=r.status;throw e}return r.json()}
-async function save(change){if(busy)return;const key=getKey();busy=true;say("Saving…");render();
-  try{for(let i=0;;i++){const f=await api(key),d=dec(f.content);change(d);
-      try{await api(key,{method:"PUT",body:JSON.stringify({message:"Update list",content:enc(d),sha:f.sha,author:WHO,committer:WHO})})}catch(e){if(e.status===409&&i<2)continue;throw e}
-      data=d;break}
-    editId=draft=null;say("Saved. Others see it in a minute or two.")}
-  catch(e){say(e.status===401||e.status===403||e.status===404?"Not saved: the edit key did not work.":"Not saved. Check the internet and try again.")}
+function merge(saved){const m=new Map(seed.rows.map(r=>[r.id,r]));let extras={...seed.extras};
+  for(const[k,v]of Object.entries(saved)){let o;try{o=JSON.parse(v)}catch{continue}
+    if(k==="extras")extras={...extras,...o};else if(k.startsWith("r:"))m.set(k.slice(2),{...o,id:k.slice(2)})}
+  data={rows:[...m.values()].filter(r=>!r.deleted).sort((a,b)=>a.o-b.o),extras}}
+async function call(opt){const r=await fetch(API,{cache:"no-store",...opt});const j=await r.json();if(!j.ok)throw new Error(j.error);return j.items}
+async function save(key,value){if(busy)return;busy=true;say("Saving…");
+  try{merge(await call({method:"POST",body:JSON.stringify({key,value})}));editId=draft=null;say("Saved for everyone.")}
+  catch{say("Not saved. Check the internet and try again.")}
   busy=false;if(!editId)render()}
-function ask(id){if(getKey()){editId=id;draft=null;say("");render()}else{wanted=id;$("err").textContent="";$("key").value="";$("d").showModal()}}
-$("ok").onclick=async()=>{const k=$("key").value.trim();if(!k)return;$("err").textContent="Checking…";
-  try{const f=await api(k);data=dec(f.content);localStorage.setItem(K,k);$("key").value="";$("d").close();if(wanted==="new")add();else ask(wanted);render()}catch{$("err").textContent="This key did not work."}};
-$("no").onclick=()=>$("d").close();
-$("forget").onclick=()=>{try{localStorage.removeItem(K)}catch{}editId=draft=null;say("Key removed.");render()};
-function add(){if(!getKey()){wanted="new";$("err").textContent="";$("d").showModal();return}draft={id:"n"+Date.now(),name:"",count:"",p1:"",p2:""};editId=draft.id;render();$("list").lastChild.querySelector("input").focus()}
+function ask(id){if(!API){say("Editing is not switched on yet.");scrollTo(0,0);return}editId=id;draft=null;say("");render()}
+function add(){if(!API){ask("new");return}draft={id:"n"+Date.now(),o:Math.max(0,...data.rows.map(r=>r.o))+1,name:"",count:"",p1:"",p2:""};editId=draft.id;render();$("list").lastChild.querySelector("input").focus()}
 $("add").onclick=add;
-const F=[["name","Name"],["count","Number of people","numeric"],["p1","Phone 1","tel"],["p2","Phone 2","tel"]],X=[["staff","Staff members","numeric"],["beautician","Beautician members","numeric"],["pandit","Pandit Ji","numeric"]];
-function editor(card,obj,fields,apply){const ins={};for(const[k,label,mode]of fields){const l=el("label","",label),i=el("input");i.value=obj[k]??"";if(mode)i.inputMode=mode;i.disabled=busy;ins[k]=i;l.append(i);card.append(l)}
-  const a=el("div","acts");const s=btn("p","Save",()=>{const v={};for(const[k]of fields)v[k]=ins[k].value.trim();
+const F=[["name","Name"],["count","Number of members","numeric"],["p1","Phone 1","tel"],["p2","Phone 2","tel"]],X=[["staff","Staff members","numeric"],["beautician","Beautician members","numeric"],["pandit","Pandit Ji","numeric"]],B=[["bride","Bride family members","numeric"]];
+function editor(card,obj,fields,done){const ins={};for(const[k,label,mode]of fields){const l=el("label","",label),i=el("input");i.value=obj[k]??"";if(mode)i.inputMode=mode;ins[k]=i;l.append(i);card.append(l)}
+  const a=el("div","acts");a.append(btn("p","Save",()=>{const v={};for(const[k]of fields)v[k]=ins[k].value.trim();
       for(const k of["p1","p2"])if(v[k]){if(dig(v[k]).length!==10){say("A phone number needs 10 digits.");ins[k].focus();return}v[k]=dig(v[k])}
-      Object.assign(obj,v);apply(v)});s.disabled=busy;
-  a.append(s,btn("","Cancel",()=>{editId=draft=null;say("");render()}));card.append(a)}
-function editBtn(id,label){const b=btn("small","✏️ Edit",()=>ask(id));b.setAttribute("aria-label","Edit "+label);b.disabled=busy;return b}
+      done(v)}),btn("","Cancel",()=>{editId=draft=null;say("");render()}));card.append(a)}
+function editBtn(id,label){const b=btn("small","✏️ Edit",()=>ask(id));b.setAttribute("aria-label","Edit "+label);return b}
 function num(p){const r=el("div","r"),d=dig(p),a=el("a","call","📞 "+d.slice(0,5)+" "+d.slice(5)),w=el("a","wa","WhatsApp");a.href="tel:+91"+d;w.href="https://wa.me/91"+d;r.append(a,w);return r}
 function line(l,v){const d=el("div","line");d.append(el("span","",l),el("b","",v));return d}
-function render(){if(!data)return;const L=$("list"),S=$("sum");
-  const keep=busy&&editId;if(keep)return;L.textContent="";
+function extraCard(title,id,fields,e){const c=el("div","c");if(title)c.append(el("b","",title));
+  if(editId===id)editor(c,e,fields,v=>{const o={...data.extras};for(const k in v)o[k]=n(v[k]);save("extras",o)});
+  else{for(const[k,label]of fields)c.append(line(label,n(e[k])));c.append(editBtn(id,title||fields[0][1]))}return c}
+function render(){if(!data)return;const L=$("list"),S=$("sum");L.textContent="";
   for(const r of draft?[...data.rows,draft]:data.rows){const c=el("div","c");
-    if(r.id===editId){editor(c,{...r},F,v=>save(d=>{const i=d.rows.findIndex(x=>x.id===r.id),row={id:r.id,...v};if(i<0)d.rows.push(row);else d.rows[i]=row}));
-      if(!draft){const x=btn("del","Remove",()=>{if(x.dataset.sure)save(d=>{d.rows=d.rows.filter(y=>y.id!==r.id)});else{x.dataset.sure=1;x.textContent="Tap again to remove"}});c.append(x)}}
+    if(r.id===editId){editor(c,r,F,v=>save("r:"+r.id,{o:r.o,...v}));
+      if(!draft){const x=btn("del","Remove",()=>{if(x.dataset.sure)save("r:"+r.id,{o:r.o,deleted:true});else{x.dataset.sure=1;x.textContent="Tap again to remove"}});c.append(x)}}
     else{const t=el("div","t");t.append(el("span","",r.name),el("span","",n(r.count)?"👥 "+n(r.count):""));c.append(t);for(const p of[r.p1,r.p2])if(p)c.append(num(p));c.append(editBtn(r.id,r.name))}
     L.append(c)}
-  S.textContent="";const t=data.rows.reduce((a,r)=>a+n(r.count),0),e=data.extras;
-  const a=el("div","c");a.append(line("Total",t));const b=el("div","c");b.append(el("b","","Extra members"));
-  if(editId==="extras")editor(b,{...e},X,v=>save(d=>{d.extras={staff:n(v.staff),beautician:n(v.beautician),pandit:n(v.pandit)}}));
-  else{for(const[k,label]of X)b.append(line(label,n(e[k])));b.append(editBtn("extras","extra members"))}
-  const g=el("div","c g");g.append(line("Grand total",t+n(e.staff)+n(e.beautician)+n(e.pandit)));S.append(a,b,g);
-  $("add").hidden=false;$("add").disabled=busy;$("forget").hidden=!getKey()}
-fetch("data.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{data=d;say("");render()}).catch(()=>say("Could not load the list. Check the internet and reload."));
+  const t=data.rows.reduce((a,r)=>a+n(r.count),0),e=data.extras;S.textContent="";
+  const a=el("div","c");a.append(line("Total",t));const g=el("div","c g");g.append(line("Grand total",t+n(e.staff)+n(e.beautician)+n(e.pandit)));
+  S.append(a,extraCard("Extra members","extras",X,e),g,extraCard("","bride",B,e));$("add").hidden=false}
+const getJSON=u=>fetch(u,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()});
+getJSON("data.json?t="+Date.now()).then(async d=>{seed=d;merge({});render();say(API?"Loading latest changes…":"");
+  if(API)try{merge(await call({}));say("");if(!editId)render()}catch{say("Could not load the latest changes. Reload the page.")}}).catch(()=>say("Could not load the list. Check the internet and reload."));
 </script></body></html>
